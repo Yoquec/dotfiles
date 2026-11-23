@@ -11,7 +11,7 @@ in
       yoq.nix
       burrow.bootloader
       burrow.desktop
-      yoq.browser
+      burrow.browser
       burrow.fprint
       burrow.office
       burrow.multimedia
