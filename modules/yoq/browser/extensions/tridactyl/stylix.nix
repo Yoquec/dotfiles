@@ -45,7 +45,7 @@
             }
 
             #command-line-holder {
-              border: 1px solid var(--base0B);
+              border: 1px solid var(--base0D);
               color: var(--tridactyl-bg);
             }
 
