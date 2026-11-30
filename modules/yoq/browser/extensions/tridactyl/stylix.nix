@@ -12,6 +12,8 @@
           inherit (config.lib.stylix) colors;
         in
         {
+          yoq.tridactyl.extraConfig = "colourscheme stylix";
+
           xdg.configFile."tridactyl/themes/stylix.css".text = ''
             :root {
               --base00: ${colors.withHashtag.base00};
