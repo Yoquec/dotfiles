@@ -37,7 +37,7 @@
               --tridactyl-bg: var(--base00);
               --tridactyl-url-fg: var(--base0D);
               --tridactyl-url-bg: var(--base00);
-              --tridactyl-highlight-box-bg: var(--base0B);
+              --tridactyl-highlight-box-bg: var(--base02);
               --tridactyl-highlight-box-fg: var(--base00);
 
               --tridactyl-hintspan-fg: var(--base00) !important;
@@ -61,8 +61,7 @@
 
             #completions .focused,
             #completions .focused .url {
-              background: var(--base0B);
-              color: var(--base00);
+              background: var(--base02);
             }
 
             #completions .sectionHeader {
@@ -72,7 +71,7 @@
 
             .TridactylStatusIndicator {
               background: var(--tridactyl-bg) !important;
-              border: 1px var(--base0B) solid !important;
+              border: 1px var(--base0D) solid !important;
             }
           '';
         }
