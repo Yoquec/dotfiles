@@ -40,8 +40,9 @@
           mv = "mv -i";
         };
 
+        # Enable shell integrations just for zsh
+        home.shell.enableShellIntegration = false;
         home.shell.enableZshIntegration = true;
-        programs.ghostty.enableZshIntegration = true;
 
         home.sessionVariables = {
           SHELL = "${lib.getExe config.programs.zsh.package}";
