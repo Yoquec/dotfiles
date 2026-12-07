@@ -6,6 +6,7 @@ let
     { lib, config, ... }:
     let
       inherit (systemConfig.packages) tms tmswitch tmsproject;
+      tmuxPackage = config.programs.tmux.package;
     in
     {
       programs.tmux = {
@@ -20,6 +21,11 @@ let
 
         extraConfig = ''
           set -sg escape-time 0
+
+          ${lib.optionalString (lib.versionAtLeast tmuxPackage.version "3.8") ''
+            # tmux >= 3.8 injects a builtin theme by default
+            set -s theme terminal
+          ''}
 
           # Keybinds
           bind-key H run-shell "${lib.getExe tms} '$HOME' 'Home 🏠'"
