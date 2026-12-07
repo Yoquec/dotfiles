@@ -81,8 +81,7 @@
         programs.rofi = {
           inherit extraConfig theme;
           enable = true;
-          pass.enable = true;
-          font = lib.mkForce "monospace Bold 10";
+          font = "monospace Bold 10";
           package = pkgs.rofi.override { plugins = [ pkgs.rofi-emoji ]; };
         };
 
