@@ -16,11 +16,12 @@
       }:
       let
         inherit (config.lib.stylix) colors;
+        inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
       in
       {
         programs.ghostty = {
           enable = true;
-          package = if pkgs.stdenv.isDarwin then pkgs.ghostty-bin else pkgs.ghostty;
+          package = if isDarwin then pkgs.ghostty-bin else pkgs.ghostty;
 
           settings = {
             cursor-style = "block";
@@ -29,7 +30,7 @@
             window-padding-x = "20";
             window-padding-y = "25, 5";
           }
-          // lib.optionalAttrs pkgs.stdenv.isLinux {
+          // lib.optionalAttrs isLinux {
             window-decoration = "server";
             window-theme = "system";
             gtk-titlebar = false;
@@ -40,7 +41,7 @@
             font-style-italic = "Medium Italic";
             font-style-bold-italic = "Bold Italic";
           }
-          // lib.optionalAttrs pkgs.stdenv.isDarwin {
+          // lib.optionalAttrs isDarwin {
             font-thicken = true;
             macos-titlebar-style = "hidden";
           };
