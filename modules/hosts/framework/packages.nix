@@ -11,8 +11,12 @@
     ];
 
     homeManager = { pkgs, ... }: {
+      programs.htop.enable = true;
+
       home.packages = with pkgs; [
         jq
+        bottom
+        helvum
         pciutils
         wdisplays
         signal-desktop
