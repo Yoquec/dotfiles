@@ -16,9 +16,6 @@
       algorithm = "zstd";
     };
 
-    # needed for the hibernate-resume offset auto-detection above.
-    nixos.boot.initrd.systemd.enable = true;
-
     nixos.swapDevices = [
       {
         device = "/swap/swapfile";
