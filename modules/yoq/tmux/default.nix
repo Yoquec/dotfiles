@@ -55,6 +55,9 @@ let
         '';
       };
 
+      # Disable stylix tmux them in favor of the default
+      stylix.targets.tmux.enable = false;
+
       programs.yazi.keymap.mgr.prepend_keymap = [
         {
           on = [ "s" ];
