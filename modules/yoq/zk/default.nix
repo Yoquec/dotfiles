@@ -46,7 +46,7 @@ let
 
       # notebook.dir may not exist yet on a fresh machine; pre-materialize
       # it so `zk` has somewhere to write on first use.
-      # See: https://home-manager.dev/manual/26.05/options.xhtml#opt-home.activation
+      # See: https://home-manager.dev/manual/26.11/options.xhtml#opt-home.activation
       home.activation.createZkNotebookDir = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         run mkdir -p ${lib.escapeShellArg config.programs.zk.settings.notebook.dir}
       '';

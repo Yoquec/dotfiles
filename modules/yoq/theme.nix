@@ -1,7 +1,7 @@
 # https://github.com/nix-community/stylix
 { inputs, ... }:
 {
-  flake-file.inputs.stylix.url = "github:nix-community/stylix/release-26.05";
+  flake-file.inputs.stylix.url = "github:nix-community/stylix/release-26.11";
 
   yoq.theme =
     let

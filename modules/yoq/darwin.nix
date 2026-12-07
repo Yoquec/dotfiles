@@ -5,7 +5,7 @@
   ...
 }:
 {
-  flake-file.inputs.darwin.url = "github:LnL7/nix-darwin/nix-darwin-26.05";
+  flake-file.inputs.darwin.url = "github:LnL7/nix-darwin/nix-darwin-26.11";
 
   yoq.darwin = {
     includes = [
