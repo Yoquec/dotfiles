@@ -4,6 +4,7 @@
       yoq.ghostty
       burrow.fwupd
       burrow.nextcloud
+      burrow.helvum
       burrow.blanket
       burrow.keepassxc
       burrow.ssh-agent
@@ -16,7 +17,6 @@
       home.packages = with pkgs; [
         jq
         bottom
-        helvum
         pciutils
         wdisplays
         signal-desktop
