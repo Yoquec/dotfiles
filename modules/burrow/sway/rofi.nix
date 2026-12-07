@@ -58,7 +58,9 @@
           };
         };
 
-        extraConfig = {
+        settings = {
+          font = lib.mkForce "monospace Bold 10";
+
           drun = {
             display-name = " ";
           };
@@ -79,9 +81,8 @@
       in
       {
         programs.rofi = {
-          inherit extraConfig theme;
+          inherit theme settings;
           enable = true;
-          font = "monospace Bold 10";
           package = pkgs.rofi.override { plugins = [ pkgs.rofi-emoji ]; };
         };
 
