@@ -41,22 +41,25 @@
           };
         };
       in
-      if isDarwin then
-        {
-          stylix.targets.firefox.profileNames = [ "default" ];
-          programs.firefox = {
-            inherit profiles;
-            enable = true;
-            package = null;
-          };
-        }
-      else
-        {
-          stylix.targets.librewolf.profileNames = [ "default" ];
-          programs.librewolf = {
-            inherit profiles;
-            enable = true;
-          };
-        };
+      (
+        if isDarwin then
+          {
+            stylix.targets.firefox.profileNames = [ "default" ];
+            programs.firefox = {
+              inherit profiles;
+              enable = true;
+              package = null;
+            };
+          }
+        else
+          {
+            stylix.targets.librewolf.profileNames = [ "default" ];
+            programs.librewolf = {
+              inherit profiles;
+              enable = true;
+            };
+            home.sessionVariables.BROWSER = lib.getExe config.programs.librewolf.package;
+          }
+      );
   };
 }
