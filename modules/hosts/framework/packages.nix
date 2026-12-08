@@ -2,6 +2,7 @@
   den.aspects.framework = {
     includes = [
       yoq.ghostty
+      burrow.gpg
       burrow.fwupd
       burrow.nextcloud
       burrow.helvum
