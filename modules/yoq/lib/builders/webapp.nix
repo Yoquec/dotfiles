@@ -26,7 +26,7 @@
           }
           ''
             makeWrapper ${lib.getExe browser} $out/bin/${name} \
-              --add-flags ${lib.escapeShellArg "--app=${url} --user-data-dir=${dataDir}"}
+              --add-flags ${lib.escapeShellArg "--app=${url} --user-data-dir=${dataDir} --hide-scrollbars"}
           '';
 
       jailed = jail name exe (
