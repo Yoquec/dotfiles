@@ -19,6 +19,7 @@
 
       home.packages = with pkgs; [
         jq
+        tlrc
         bottom
         pciutils
         wdisplays
