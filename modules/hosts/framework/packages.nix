@@ -10,6 +10,7 @@
       burrow.keepassxc
       burrow.ssh-agent
       burrow.claude-code
+      burrow.virtualization.waydroid
     ];
 
     homeManager = { pkgs, ... }: {
