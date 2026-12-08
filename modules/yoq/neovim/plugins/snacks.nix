@@ -4,9 +4,10 @@
     { pkgs, ... }:
     {
       programs.nixvim = {
-        # ripgrep is what Snacks' grep-based pickers (Snacks.picker.grep,
-        # grep_buffers) shell out to for text search.
-        extraPackages = [ pkgs.ripgrep ];
+        extraPackages = [
+          pkgs.fd
+          pkgs.ripgrep
+        ];
 
         plugins.snacks = {
           enable = true;
