@@ -3,6 +3,7 @@
     includes = [
       yoq.ghostty
       burrow.gpg
+      burrow.luna
       burrow.fwupd
       burrow.nextcloud
       burrow.helvum
