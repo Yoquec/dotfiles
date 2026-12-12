@@ -25,6 +25,7 @@
         bottom
         pciutils
         wdisplays
+        gnome-clocks
         signal-desktop
         yubikey-manager
       ];
