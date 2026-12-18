@@ -59,17 +59,17 @@
             }
             {
               on = [ "X" ];
-              run = ''shell 'chmod +x "$@"' --confirm'';
+              run = "shell 'chmod +x %s' --confirm";
               desc = "Make selected files executable";
             }
             {
               on = [ "i" ];
-              run = ''shell '$PAGER "$@" --paging=always' --confirm --block'';
+              run = "shell '$PAGER %s --paging=always' --confirm --block";
               desc = "Open files in the pager";
             }
             {
               on = [ "e" ];
-              run = ''shell '$EDITOR "$@"' --confirm --block'';
+              run = "shell '$EDITOR %s' --confirm --block";
               desc = "Open the selected file(s) in the editor";
             }
             {
