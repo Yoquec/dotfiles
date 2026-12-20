@@ -1,4 +1,4 @@
-{ inputs, lib, ... }:
+{ inputs, ... }:
 {
   flake-file.inputs = {
     agenix.url = "github:ryantm/agenix";
@@ -12,7 +12,15 @@
         inputs.agenix-rekey.homeManagerModules.default
       ];
 
-      age.rekey.storageMode = lib.mkDefault "local";
+      age.rekey.storageMode = "local";
+    };
+
+    nixos = {
+      imports = [ inputs.agenix-rekey.nixosModules.default ];
+      age.rekey.storageMode = "local";
+
+      # Yubikey support
+      services.pcscd.enable = true;
     };
   };
 }

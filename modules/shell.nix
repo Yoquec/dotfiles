@@ -6,6 +6,7 @@ let
       devShells.default = pkgs.mkShellNoCC {
         nativeBuildInputs = [
           config.agenix-rekey.package
+          pkgs.age
           pkgs.age-plugin-yubikey
         ];
       };
