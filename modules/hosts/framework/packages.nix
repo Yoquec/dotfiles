@@ -12,6 +12,7 @@
       burrow.telegram
       burrow.keepassxc
       burrow.ssh-agent
+      burrow.perplexity
       burrow.claude-code
       burrow.virtualization.waydroid
     ];
