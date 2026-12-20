@@ -31,6 +31,7 @@
           ghi = "https://github.com/search?q=%s&type=issues";
           ghp = "https://github.com/search?q=%s&type=pullrequests";
           ghr = "https://github.com/search?q=%s&type=repositories";
+          home = "https://nix-community.github.io/home-manager/?search=%s";
         };
 
         extraConfig = ''
