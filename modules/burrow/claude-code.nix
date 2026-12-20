@@ -66,6 +66,11 @@
             (set-env "CLAUDE_CONFIG_DIR" claudeDir)
             (try-readonly "${claudeDir}/settings.json")
 
+            # A private nix store per working directory, so claude can build
+            # and enter dev environments without the host's daemon or store.
+            # Must come before anything that binds a /nix/store path by hand.
+            (nix-store { })
+
             # write-text also adds the text's store references to the jail,
             # which is what makes the servers' own binaries visible in it.
             (write-text "/etc/claude-code/managed-mcp.json" managedMcp)

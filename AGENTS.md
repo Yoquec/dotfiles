@@ -18,9 +18,12 @@
 
 ## Agent environment
 
-- `nix` is not available in agent sandboxes. Nothing written here gets
-  evaluated, built, or `nix fmt`-checked before landing -- say so explicitly
-  rather than implying a change was verified.
+- `nix` is available in the claude jail, backed by a private store per
+  working directory (the `nix-store` jail combinator) rather than the host's
+  daemon and store. Evaluate, build and `nix fmt` what you change; if
+  something was not verified, say so explicitly rather than implying it was.
+- Nothing built there reaches the host: switching to a new configuration
+  stays with the user.
 
 ## Tooling
 
