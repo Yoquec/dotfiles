@@ -5,7 +5,7 @@
     { pkgs, lib, ... }:
     [
       (builtin: {
-        agentsandbox = {
+        agent = {
           neovim = builtin.compose (
             with builtin;
             [

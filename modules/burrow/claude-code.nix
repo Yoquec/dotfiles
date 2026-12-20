@@ -8,30 +8,81 @@
     ];
 
     homeManager =
-      { jail, pkgs, ... }:
+      {
+        jail,
+        pkgs,
+        config,
+        lib,
+        ...
+      }:
       let
+        isFileRef = lib.isAttrs;
+        claudeDir = "${config.home.homeDirectory}/.claude";
         certfile = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+
+        mcpServers = lib.optionalAttrs config.programs.mcp.enable (
+          lib.filterAttrs (_: server: lib.hm.mcp.resolveEnabled server != false) config.programs.mcp.servers
+        );
+
+        # File-backed env values (`env.<VAR>.file`), as VAR -> path. They are
+        # read on the host when claude launches and passed in through the
+        # jail's environment, so secret files never have to be visible inside
+        # it and secrets never enter the Nix store.
+        secretEnv = lib.concatMapAttrs (
+          _: server: lib.mapAttrs (_: ref: ref.file) (lib.filterAttrs (_: isFileRef) server.env)
+        ) mcpServers;
+
+        # Bound at /etc/claude-code inside the jail only, where claude treats
+        # it as administrator-deployed. It takes exclusive control: nothing in
+        # ~/.claude.json, a project's .mcp.json or a plugin loads, and
+        # `claude mcp add` is refused, so these are the only servers besides
+        # the claude.ai connectors that managedSettings allows back in.
+        # https://code.claude.com/docs/en/managed-mcp
+        managedMcp = builtins.toJSON {
+          mcpServers = lib.mapAttrs (
+            _: server:
+            lib.hm.mcp.transformMcpServer {
+              inherit server;
+              exclude = [ "enabled" ];
+              extraTransforms = [
+                lib.hm.mcp.addType
+                (server: server // { env = lib.filterAttrs (_: value: !isFileRef value) server.env; })
+              ];
+            }
+          ) mcpServers;
+        };
+
+        managedSettings = builtins.toJSON { allowAllClaudeAiMcps = true; };
 
         jailedClaude = jail "claude" pkgs.claude-code (
           with jail.combinators;
           [
-            # claude's persistent config/session state (incl. login credentials).
-            # must come before confirm-mount-cwd so the cwd bind (more specific,
-            # added later) overlays on top of this whole-home bind instead of
-            # being shadowed by it.
-            # see: https://alexdav.id/projects/jail-nix/combinators/#persist-home
-            (persist-home "claude-code")
+            # claude's persistent state (incl. login credentials). Only this
+            # directory persists; the rest of the home is a tmpfs.
+            # CLAUDE_CONFIG_DIR makes claude keep its ~/.claude.json in here
+            # too, rather than in the ephemeral home root.
+            (add-runtime "mkdir -p ${lib.escapeShellArg claudeDir}")
+            (readwrite claudeDir)
+            (set-env "CLAUDE_CONFIG_DIR" claudeDir)
+            (try-readonly "${claudeDir}/settings.json")
 
-            confirm-mount-cwd
+            # write-text also adds the text's store references to the jail,
+            # which is what makes the servers' own binaries visible in it.
+            (write-text "/etc/claude-code/managed-mcp.json" managedMcp)
+            (write-text "/etc/claude-code/managed-settings.json" managedSettings)
+
             network
-            time-zone
+            confirm-mount-cwd
+            (git config.programs.git.settings.user)
 
-            agentsandbox.bash
-            agentsandbox.neovim
+            agent.bash
+            agent.neovim
 
             (add-pkg-deps [
-              pkgs.git
               pkgs.python3Minimal
+              pkgs.gawk
+              pkgs.diffutils
+              pkgs.jq
             ])
 
             # resolve ca certificates (fixes UNABLE_TO_GET_ISSUER_CERT_LOCALLY)
@@ -41,15 +92,15 @@
 
             (set-env "DISABLE_TELEMETRY" "1")
             (set-env "DISABLE_ERROR_REPORTING" "1")
+
+            (read-env-files secretEnv)
           ]
-        ) // { inherit (pkgs.claude-code) version; };
+        );
       in
       {
-        programs.claude-code = {
-          enable = true;
-          package = jailedClaude;
-          enableMcpIntegration = true;
-        };
+        # Not using the broken home-manager module for configuration management
+        # see: https://github.com/nix-community/home-manager/issues/9906
+        home.packages = [ jailedClaude ];
       };
   };
 }
