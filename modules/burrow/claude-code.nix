@@ -42,7 +42,7 @@
             (set-env "DISABLE_TELEMETRY" "1")
             (set-env "DISABLE_ERROR_REPORTING" "1")
           ]
-        );
+        ) // { inherit (pkgs.claude-code) version; };
       in
       {
         programs.claude-code = {
