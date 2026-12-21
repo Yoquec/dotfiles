@@ -2,6 +2,7 @@
 let
   config = {
     programs.nixfmt.enable = true;
+    programs.gofmt.enable = true;
     programs.stylua.enable = true;
     settings.global.excludes = [
       "*.qcow2"

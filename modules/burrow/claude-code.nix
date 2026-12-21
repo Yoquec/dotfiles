@@ -79,7 +79,6 @@
 
             # A private nix store per working directory, so claude can build
             # and enter dev environments without the host's daemon or store.
-            # Must come before anything that binds a /nix/store path by hand.
             (nix-store { })
 
             # write-text also adds the text's store references to the jail,
