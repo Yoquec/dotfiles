@@ -3,7 +3,12 @@
     includes = [ burrow.agenix ];
 
     homeManager =
-      { config, pkgs, lib, ... }:
+      {
+        config,
+        pkgs,
+        lib,
+        ...
+      }:
       {
         age.secrets.perplexity.rekeyFile = ../../secrets/perplexity.age;
 
