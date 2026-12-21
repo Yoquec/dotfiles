@@ -25,6 +25,11 @@
 - Nothing built there reaches the host: switching to a new configuration
   stays with the user.
 
+## Commits
+
+- Commits created by claude end with a `Co-Authored-By` trailer naming
+  claude, e.g. `Co-Authored-By: Claude <noreply@anthropic.com>`.
+
 ## Tooling
 
 - Formatting is done via `nix fmt` (see `modules/formatter.nix`).

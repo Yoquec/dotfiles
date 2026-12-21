@@ -54,6 +54,17 @@
 
         managedSettings = builtins.toJSON { allowAllClaudeAiMcps = true; };
 
+        # Instructions claude loads in every project, from the same directory.
+        # https://code.claude.com/docs/en/memory
+        managedInstructions = ''
+          # Jail
+
+          - `ssh` here has a single key: a read-only deploy key for the user's
+            dotfiles repo. Any other ssh operation, such as pushing or fetching
+            a private repo, cannot be done from this jail: ask the user to run
+            it on the host instead of looking for another way.
+        '';
+
         jailedClaude = jail "claude" pkgs.claude-code (
           with jail.combinators;
           [
@@ -75,10 +86,19 @@
             # which is what makes the servers' own binaries visible in it.
             (write-text "/etc/claude-code/managed-mcp.json" managedMcp)
             (write-text "/etc/claude-code/managed-settings.json" managedSettings)
+            (write-text "/etc/claude-code/CLAUDE.md" managedInstructions)
 
             network
             confirm-mount-cwd
             (git config.programs.git.settings.user)
+
+            # A key of the jail's own: a read-only deploy key on the dotfiles
+            # repo, which nix needs to fetch that repo's LFS files.
+            (ssh {
+              identityFile = "${config.home.homeDirectory}/.ssh/claude";
+              knownHosts."github.com" =
+                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+            })
 
             agent.bash
             agent.neovim
