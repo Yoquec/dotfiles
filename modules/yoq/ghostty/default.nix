@@ -17,6 +17,8 @@
       let
         inherit (config.lib.stylix) colors;
         inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
+
+        shader = pkgs.callPackage ./_shader.nix { };
       in
       {
         programs.ghostty = {
@@ -26,6 +28,8 @@
           settings = {
             cursor-style = "block";
             cursor-style-blink = false;
+
+            custom-shader = "${shader}";
 
             window-padding-x = "20";
             window-padding-y = "25, 5";
