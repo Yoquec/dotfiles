@@ -14,7 +14,6 @@
       burrow.ssh-agent
       burrow.perplexity
       burrow.claude-code
-      burrow.virtualization.waydroid
     ];
 
     homeManager = { pkgs, ... }: {
