@@ -52,10 +52,14 @@ const defaultListFormat = `table {{.Store}}\t{{.Size}}\t{{.LastUsed}}\t{{.State}
 
 // defineList is `list`: it shows every store.
 func defineList(flags *flag.FlagSet) func([]string) error {
-	format := flags.String("format", defaultListFormat, "how to print each store: a Go template, or json")
+	format := flags.String(
+		"format",
+		defaultListFormat,
+		"How to print each store: a Go template, or json",
+	)
 	var quiet bool
-	flags.BoolVar(&quiet, "quiet", false, "print only the names of the stores")
-	flags.BoolVar(&quiet, "q", false, "short for --quiet")
+	flags.BoolVar(&quiet, "quiet", false, "Print only the names of the stores")
+	flags.BoolVar(&quiet, "q", false, "Print only the names of the stores")
 
 	return func(args []string) error {
 		if len(args) > 0 {
@@ -83,7 +87,7 @@ func defineList(flags *flag.FlagSet) func([]string) error {
 
 // listFormats are the values of --format that have a name.
 func listFormats() []candidate {
-	return []candidate{{"json", "one object per line"}}
+	return []candidate{{"json", "One object per line"}}
 }
 
 // storeNames are the stores there are, with the directory of each.
@@ -164,8 +168,8 @@ func printListings(out io.Writer, format string, listings []listing) error {
 // defineRemove is `remove`: it deletes the named stores, the unused ones or
 // all of them. One that cannot be deleted does not stop the others.
 func defineRemove(flags *flag.FlagSet) func([]string) error {
-	all := flags.Bool("all", false, "delete every store")
-	unusedDays := flags.Float64("unused", 0, "delete stores not used for this many days")
+	all := flags.Bool("all", false, "Remove every store")
+	unusedDays := flags.Float64("unused", 0, "Remove the stores not used for this many `days`")
 
 	return func(named []string) error {
 		unused := false
@@ -234,20 +238,25 @@ func remove(named []string, all, unused bool, unusedDays float64) error {
 		}
 		switch {
 		case errors.Is(err, errBusy):
-			fmt.Printf("skipped %s: in use\n", s.name())
+			// Not among the names printed: those are the stores removed.
+			fmt.Fprintf(os.Stderr, "convict: skipped %s: in use\n", s.name())
 			skipped++
 		case err != nil:
 			fmt.Fprintf(os.Stderr, "convict: could not remove %s: %v\n", s.name(), err)
 			failed++
 		default:
-			fmt.Printf("removed %s\n", s.name())
+			fmt.Printf("%s\n", s.name())
 		}
 	}
 
 	// Finish what an earlier removal left behind.
 	for _, jailDir := range jails {
 		if err := emptyTrash(jailDir); err != nil {
-			fmt.Fprintf(os.Stderr, "convict: could not delete what is left of removed stores: %v\n", err)
+			fmt.Fprintf(
+				os.Stderr,
+				"convict: could not delete what is left of removed stores: %v\n",
+				err,
+			)
 			failed++
 		}
 	}

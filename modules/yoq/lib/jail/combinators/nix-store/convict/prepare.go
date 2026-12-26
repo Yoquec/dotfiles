@@ -44,9 +44,9 @@ type preparer struct {
 // program, which it then becomes. A store that cannot be prepared is
 // reported, never fatal: the program starts anyway.
 func definePrepare(flags *flag.FlagSet) func([]string) error {
-	nixBin := flags.String("nix-bin", "", "directory of the nix executables")
-	closure := flags.String("closure", "", "closureInfo of the jail's packages")
-	budget := flags.Int64("budget", 0, "size in bytes above which the store is garbage collected")
+	nixBin := flags.String("nix-bin", "", "Directory of the nix executables")
+	closure := flags.String("closure", "", "closureInfo of the jail's packages, a `directory`")
+	budget := flags.Int64("budget", 0, "Size in `bytes` above which the store is garbage collected")
 
 	return func(program []string) error {
 		if *nixBin == "" || *closure == "" || len(program) == 0 {

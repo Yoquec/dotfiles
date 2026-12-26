@@ -7,21 +7,23 @@
 let
   mkConvict =
     pkgs:
-    pkgs.buildGoModule {
+    pkgs.buildGoModule (finalAttrs: {
       pname = "convict";
-      version = "0";
+      version = "0.1.0";
       src = ./convict;
       vendorHash = null;
       env.CGO_ENABLED = 0;
       ldflags = [
         "-s"
         "-w"
+        # What `convict version` prints.
+        "-X main.version=${finalAttrs.version}"
       ];
       meta = {
         mainProgram = "convict";
         platforms = pkgs.lib.platforms.linux;
       };
-    };
+    });
 in
 {
   yoq.lib.jail.homeManager =

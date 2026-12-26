@@ -23,8 +23,8 @@ var sessionLock *os.File
 // command that starts the jail, and runs it with the working directory's
 // store bound at /nix.
 func defineLaunch(flags *flag.FlagSet) func([]string) error {
-	jail := flags.String("jail", "", "name of the jail")
-	dieWithParent := flags.Bool("die-with-parent", false, "end the jail when the process that launched it ends")
+	jail := flags.String("jail", "", "Name of the jail")
+	dieWithParent := flags.Bool("die-with-parent", false, "End the jail when the process that launched it ends")
 
 	return func(bwrap []string) error {
 		if *jail == "" || len(bwrap) == 0 {

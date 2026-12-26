@@ -181,7 +181,7 @@ func TestCompletionScriptsKnowNothing(t *testing.T) {
 			if strings.Contains(script, c.name) {
 				t.Errorf("the %s script spells out the command %s", shell, c.name)
 			}
-			flags := flag.NewFlagSet(c.name, flag.ContinueOnError)
+			flags := c.flags()
 			c.define(flags)
 			flags.VisitAll(func(defined *flag.Flag) {
 				if strings.Contains(script, "--"+defined.Name) {
@@ -210,7 +210,7 @@ func TestComplete(t *testing.T) {
 	const notes, website, hostile = "jail/notes-000000000000", "jail/website-000000000000", "jail/$(touch pwned)-000000000000"
 	for typed, want := range map[string][]string{
 		// The commands a person uses, not the combinator's.
-		"":   {"list", "remove", "completions", "help"},
+		"":   {"list", "remove", "completions", "version", "help"},
 		"re": {"remove"},
 		"x":  nil,
 
@@ -241,7 +241,9 @@ func TestComplete(t *testing.T) {
 
 		"completions ":        {"bash", "fish", "zsh"},
 		"completions z":       {"zsh"},
-		"help ":               nil,
+		"help ":               {"list", "remove", "completions", "version", "help"},
+		"help l":              {"list"},
+		"ls --f":              {"--format"},
 		"launch --":           nil,
 		"prepare --":          nil,
 		"nothing-such ":       nil,
@@ -264,8 +266,8 @@ func TestComplete(t *testing.T) {
 		}
 	}
 	for word, want := range map[string]string{
-		"remove":   "delete stores",
-		"--format": "how to print each store: a Go template, or json",
+		"remove":   "Remove one or more stores",
+		"--format": "How to print each store: a Go template, or json",
 		notes:      "/somewhere/notes-000000000000",
 	} {
 		if described[word] != want {
@@ -274,21 +276,99 @@ func TestComplete(t *testing.T) {
 	}
 }
 
-// The usage text is written by hand: it must not fall behind the commands.
-func TestUsageCoversEveryCommandAndFlag(t *testing.T) {
+// The help is laid out as podman's, from the table of commands.
+func TestHelp(t *testing.T) {
+	var out strings.Builder
+	writeHelp(&out)
+	if want := `Manage the private nix stores of jails
+
+Usage:
+  convict [command]
+
+Available Commands:
+  completions  Print the completion script for a shell
+  help         Help about any command
+  list         List the stores
+  remove       Remove one or more stores
+  version      Show the version of convict
+`; out.String() != want {
+		t.Errorf("the help of convict is\n%s\nwant\n%s", out.String(), want)
+	}
+
+	remove, _ := findCommand("remove")
+	out.Reset()
+	remove.writeHelp(&out)
+	if want := `Remove one or more stores
+
+Description:
+  Deletes the named stores, the ones not used for some days, or all of them.
+
+  A STORE is named as "convict list" prints it, and the name of each store
+  removed is printed. Stores that a running jail is using are never deleted:
+  they are skipped.
+
+Usage:
+  convict remove [options] [STORE...]
+
+Examples:
+  convict remove claude/dotfiles-b1f0df24705b
+  convict remove --unused 30
+  convict remove --all
+
+Options:
+      --all           Remove every store
+      --unused days   Remove the stores not used for this many days
+`; out.String() != want {
+		t.Errorf("the help of remove is\n%s\nwant\n%s", out.String(), want)
+	}
+
+	// A short flag shares the line of the one it is short for, and the
+	// other names of a command are listed.
+	list, _ := findCommand("list")
+	out.Reset()
+	list.writeHelp(&out)
+	for _, want := range []string{
+		"\nAliases:\n  list, ls\n",
+		"\n      --format string   How to print each store: a Go template, or json\n",
+		"\n  -q, --quiet           Print only the names of the stores\n",
+	} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("the help of list lacks %q:\n%s", want, out.String())
+		}
+	}
+
+	// Every command has help that says how to call it and names its flags.
 	for _, c := range commands() {
-		if c.name == completeCommand {
-			continue
+		out.Reset()
+		c.writeHelp(&out)
+		if !strings.HasPrefix(out.String(), c.summary+"\n") || !strings.Contains(out.String(), "\nUsage:\n  convict "+c.name) {
+			t.Errorf("the help of %s:\n%s", c.name, out.String())
 		}
-		if !strings.Contains(usage, "convict "+c.name) {
-			t.Errorf("the usage text does not mention %s", c.name)
-		}
-		flags := flag.NewFlagSet(c.name, flag.ContinueOnError)
+		flags := c.flags()
 		c.define(flags)
 		flags.VisitAll(func(defined *flag.Flag) {
-			if len(defined.Name) > 1 && !strings.Contains(usage, "--"+defined.Name) {
-				t.Errorf("the usage text does not mention --%s of %s", defined.Name, c.name)
+			if len(defined.Name) > 1 && !strings.Contains(out.String(), "--"+defined.Name) {
+				t.Errorf("the help of %s does not mention --%s", c.name, defined.Name)
 			}
 		})
+	}
+}
+
+func TestInvoke(t *testing.T) {
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	for _, name := range []string{"list", "ls"} {
+		if err := invoke(name, []string{"--quiet"}); err != nil {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	for command, want := range map[string]string{
+		"nope": "Try 'convict --help'",
+		"ls":   "See 'convict list --help'",
+	} {
+		var failed *exitError
+		err := invoke(command, []string{"--no-such-flag"})
+		if !errors.As(err, &failed) || failed.status != 2 || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: %v, want status 2 and %q", command, err, want)
+		}
 	}
 }

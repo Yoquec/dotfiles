@@ -45,19 +45,13 @@ func complete(words []string) []candidate {
 	before, current := words[:len(words)-1], words[len(words)-1]
 
 	if len(before) == 0 {
-		var names []candidate
-		for _, c := range commands() {
-			if !c.internal {
-				names = append(names, candidate{c.name, c.summary})
-			}
-		}
-		return matching(names, current)
+		return matching(commandNames(), current)
 	}
 	c, known := findCommand(before[0])
 	if !known || c.internal {
 		return nil
 	}
-	flags := flag.NewFlagSet(c.name, flag.ContinueOnError)
+	flags := c.flags()
 	c.define(flags)
 	valuesOf := func(given *flag.Flag) []candidate {
 		if values := c.values[given.Name]; values != nil {
@@ -119,8 +113,8 @@ func complete(words []string) []candidate {
 			if len(defined.Name) == 1 {
 				name = "-" + defined.Name
 			}
-			if !given[name] {
-				names = append(names, candidate{name, defined.Usage})
+			if _, purpose := flag.UnquoteUsage(defined); !given[name] {
+				names = append(names, candidate{name, purpose})
 			}
 		})
 		return matching(names, current)
