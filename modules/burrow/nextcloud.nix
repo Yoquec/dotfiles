@@ -21,13 +21,27 @@
         config,
         ...
       }:
+      let
+        nextcloudDir = "${config.home.homeDirectory}/Nextcloud";
+      in
       {
         services.nextcloud-client = {
           enable = true;
           startInBackground = true;
         };
 
-        programs.zk.settings.notebook.dir = "${config.home.homeDirectory}/Nextcloud/Notes";
+        programs.zk.settings.notebook.dir = "${nextcloudDir}/Notes";
+
+        programs.yazi.keymap.mgr.prepend_keymap = [
+          {
+            on = [
+              "g"
+              "n"
+            ];
+            run = "cd ${nextcloudDir}";
+            desc = "Go to the Nextcloud directory";
+          }
+        ];
 
         home.packages = [
           (inputs.self.lib.mkContainerizedWebapp
