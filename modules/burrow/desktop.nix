@@ -32,6 +32,7 @@
         ];
 
         fonts.fontconfig.enable = true;
+        xdg.mimeApps.enable = true;
 
         stylix.fonts = {
           monospace = lib.mkDefault {
