@@ -8,7 +8,7 @@
       burrow.polkit
       burrow.portals
       burrow.zathura
-      burrow.feh
+      burrow.swayimg
       burrow.network-manager-applet
       burrow.audio
       burrow.input
