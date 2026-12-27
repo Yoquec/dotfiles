@@ -41,6 +41,6 @@ $ convict remove claude/notes-d7ddd64f907a
 ```
 
 It is installed for any user whose configuration includes `yoq.lib.jail`,
-along with completions for their shell and a systemd user timer that deletes
-stores left unused for `yoq.convict.expireDays` days (30 by default).
+with completions for bash, zsh and fish, along with a systemd user timer that
+deletes stores left unused for `yoq.convict.expireDays` days (30 by default).
 [`default.nix`](default.nix) builds it and wires it into the jail.

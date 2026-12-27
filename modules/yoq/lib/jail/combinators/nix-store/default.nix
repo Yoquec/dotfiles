@@ -13,6 +13,16 @@ let
       src = ./convict;
       vendorHash = null;
       env.CGO_ENABLED = 0;
+
+      # Completions for bash, zsh and fish.
+      nativeBuildInputs = [ pkgs.installShellFiles ];
+      postInstall = pkgs.lib.optionalString (pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform) ''
+        for shell in bash zsh fish; do
+          $out/bin/convict completions $shell > convict.$shell
+        done
+        installShellCompletion convict.{bash,zsh,fish}
+      '';
+
       ldflags = [
         "-s"
         "-w"
@@ -35,15 +45,6 @@ in
     }:
     let
       convict = mkConvict pkgs;
-
-      # Generates the completions script for shell. It is written when the
-      # configuration is built, so that a starting shell reads a file rather
-      # than run convict.
-      completions =
-        shell:
-        pkgs.runCommand "convict-completions.${shell}" { } ''
-          ${lib.getExe convict} completions ${shell} > $out
-        '';
     in
     {
       options.yoq.convict.expireDays = lib.mkOption {
@@ -54,17 +55,6 @@ in
 
       config = {
         home.packages = [ convict ];
-
-        # Completions, in whichever of these shells the user has enabled.
-        programs.bash.initExtra = ''
-          source ${completions "bash"}
-        '';
-        programs.zsh.initContent = ''
-          source ${completions "zsh"}
-        '';
-        programs.fish.interactiveShellInit = ''
-          source ${completions "fish"}
-        '';
 
         # Stores nobody uses any more are deleted here, once a day, rather
         # than when a jail launches. What it removes shows in the journal.

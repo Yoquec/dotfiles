@@ -71,9 +71,9 @@ end
 complete -c convict -f -a '(__convict_complete)'
 `
 
-// defineCompletions prints the completion script for a shell, for the shell
-// to load when it starts. The home-manager module in ../default.nix sets
-// that up; by hand it is `source <(convict completions zsh)`.
+// defineCompletions prints the completion script for a shell. The package
+// in ../default.nix installs each where its shell looks for it; by hand it
+// is `source <(convict completions zsh)`.
 func defineCompletions(*flag.FlagSet) func([]string) error {
 	return func(args []string) error {
 		if len(args) != 1 {

@@ -6,8 +6,9 @@ and delete them. `convict help` lists its commands.
 
 ## Installing completions
 
-The home-manager module loads them from the startup file of bash, zsh and
-fish. Without it, load the script that `convict completions` prints yourself:
+The package comes with completions for bash, zsh and fish, installed where
+each shell looks for them. Without the package, load the script that
+`convict completions` prints yourself:
 
 ```console
 $ source <(convict completions zsh)    # or bash
