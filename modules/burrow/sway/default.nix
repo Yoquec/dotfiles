@@ -156,17 +156,6 @@ in
               newWindow = "smart";
               wrapping = "no";
             };
-
-            input."*" = {
-              xkb_layout = "eu";
-              xkb_options = "caps:swapescape";
-              repeat_delay = "300";
-              repeat_rate = "50";
-            };
-
-            input."type:touchpad" = {
-              natural_scroll = "enabled";
-            };
           };
         };
       };
