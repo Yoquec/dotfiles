@@ -35,6 +35,9 @@
               browser = pkgs.google-chrome;
               url = "https://www.primevideo.com";
               description = "Prime Video";
+              extraCombinators = with jail.combinators; [
+                yubikey
+              ];
             }
           )
         ];
