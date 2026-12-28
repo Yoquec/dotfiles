@@ -27,6 +27,10 @@
         inherit (config.yoq.theme) polarity;
       in
       {
+        home.packages = with pkgs; [
+          wdisplays
+        ];
+
         fonts.fontconfig.enable = true;
 
         stylix.fonts = {
