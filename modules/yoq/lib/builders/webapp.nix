@@ -32,7 +32,9 @@
       jailed = jail name exe (
         with jail.combinators;
         [
-          gui
+          gui-safe
+          pulse
+          pipewire
           network
           (try-readwrite dataDir)
           (add-runtime "mkdir -p ${dataDir}")
