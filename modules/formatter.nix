@@ -17,7 +17,14 @@ in
   flake-file.inputs.treefmt-nix.url = "github:numtide/treefmt-nix";
 
   imports = [ inputs.treefmt-nix.flakeModule ];
-  perSystem.treefmt = config;
+  perSystem.treefmt =
+    { pkgs, ... }:
+    {
+      imports = [ config ];
+
+      # Broken on darwin: https://github.com/numtide/treefmt-nix/pull/418
+      programs.actionlint.enable = pkgs.stdenv.hostPlatform.isLinux;
+    };
 
   # export the configuration to consumers
   flake.flakeModules.treefmt = {
