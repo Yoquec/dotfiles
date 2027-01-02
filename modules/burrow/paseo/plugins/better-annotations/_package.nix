@@ -28,7 +28,13 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     runHook postInstall
   '';
 
-  passthru.updateScript = nix-update-script { };
+  # TODO: remove the regex once the version is no longer held back.
+  passthru.updateScript = nix-update-script {
+    extraArgs = [
+      "--version-regex"
+      "^v?(1\\.0\\.\\d+)$"
+    ];
+  };
 
   meta = {
     description = "Paseo plugin to comment on parts of an agent's answer and send the comments with the next message";

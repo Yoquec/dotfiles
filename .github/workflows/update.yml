@@ -1,0 +1,46 @@
+name: Update flake inputs and packages
+on:
+  schedule:
+    - cron: "0 3 * * 6" # 03:00 UTC on Saturdays
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write # to start the checks on the pull request
+env:
+  BRANCH: ci/update
+  # https://github.com/actions/checkout#push-a-commit-using-the-built-in-token
+  BOT_NAME: github-actions[bot]
+  BOT_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: DeterminateSystems/nix-installer-action@main
+      - uses: actions/checkout@v5
+      # Commits the lock file, listing the changed inputs.
+      - name: Update flake inputs
+        run: |
+          git config user.name "$BOT_NAME"
+          git config user.email "$BOT_EMAIL"
+          nix flake update --commit-lock-file --commit-lock-file-summary "ci: updates flake inputs"
+      - name: Update packages
+        run: nix run .#update-packages
+      # Commits what the update scripts changed on top of the lock file.
+      - uses: peter-evans/create-pull-request@v8
+        id: pull-request
+        with:
+          branch: ${{ env.BRANCH }}
+          delete-branch: true
+          author: ${{ env.BOT_NAME }} <${{ env.BOT_EMAIL }}>
+          commit-message: "ci: updates packages"
+          title: "ci: updates flake inputs and packages"
+          body: |
+            Weekly update of the flake inputs (`nix flake update`) and of the
+            packages with an update script (`nix run .#update-packages`).
+      # A pull request opened with the workflow's token starts no checks.
+      - name: Run the checks on the pull request
+        if: contains(fromJSON('["created", "updated"]'), steps.pull-request.outputs.pull-request-operation)
+        run: gh workflow run test.yml --ref "$BRANCH"
+        env:
+          GH_TOKEN: ${{ github.token }}
