@@ -9,7 +9,6 @@
       burrow.helvum
       burrow.blanket
       burrow.element
-      burrow.telegram
       burrow.keepassxc
       burrow.ssh-agent
       burrow.perplexity
