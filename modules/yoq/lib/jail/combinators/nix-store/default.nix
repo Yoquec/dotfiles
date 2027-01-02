@@ -83,8 +83,32 @@ in
         nix-store =
           {
             budgetGB ? 10,
+            settings ? { },
           }:
           let
+            ownSettings = {
+              experimental-features = [
+                "nix-command"
+                "flakes"
+              ];
+              sandbox-fallback = false;
+            };
+
+            clashing = lib.attrNames (lib.intersectAttrs ownSettings settings);
+
+            nixConfig =
+              if clashing != [ ] then
+                throw "nix-store: settings cannot set ${toString clashing}"
+              else
+                lib.generators.toKeyValue {
+                  # Lists are space-separated in nix.conf.
+                  mkKeyValue =
+                    name: value:
+                    "${name} = ${
+                      if lib.isList value then toString value else lib.generators.mkValueStringDefault { } value
+                    }";
+                } (ownSettings // settings);
+
             convict = lib.getExe (mkConvict pkgs);
             budget = builtins.floor (budgetGB * 1000 * 1000 * 1000);
 
@@ -110,9 +134,7 @@ in
               pkgs.cacert
             ])
             (builtin.set-env "NIX_SSL_CERT_FILE" "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt")
-            # No fallback: a build that cannot be sandboxed should fail
-            # rather than quietly run unsandboxed.
-            (builtin.set-env "NIX_CONFIG" "experimental-features = nix-command flakes\nsandbox-fallback = false\n")
+            (builtin.set-env "NIX_CONFIG" nixConfig)
 
             # Inside the jail, the store is prepared before the jailed
             # program starts.

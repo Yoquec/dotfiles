@@ -17,6 +17,7 @@ jail "claude" pkgs.claude-code (with jail.combinators; [
 | Argument   | Default | Meaning                                       |
 | ---------- | ------- | --------------------------------------------- |
 | `budgetGB` | `10`    | Size above which a store is garbage collected |
+| `settings` | `{ }`   | `nix.conf` settings for the jail's nix        |
 
 ## How it behaves
 
