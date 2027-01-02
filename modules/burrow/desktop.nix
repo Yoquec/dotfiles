@@ -20,7 +20,6 @@
       {
         pkgs,
         config,
-        lib,
         ...
       }:
       let
@@ -33,25 +32,6 @@
 
         fonts.fontconfig.enable = true;
         xdg.mimeApps.enable = true;
-
-        stylix.fonts = {
-          monospace = lib.mkDefault {
-            package = pkgs.nerd-fonts.intone-mono;
-            name = "IntoneMono Nerd Font Mono";
-          };
-          sansSerif = {
-            package = pkgs.inter;
-            name = "Inter";
-          };
-          serif = {
-            package = pkgs.libertinus;
-            name = "Libertinus Serif";
-          };
-          emoji = {
-            package = pkgs.noto-fonts-color-emoji;
-            name = "Noto Color Emoji";
-          };
-        };
 
         gtk.iconTheme = {
           package = pkgs.papirus-icon-theme;

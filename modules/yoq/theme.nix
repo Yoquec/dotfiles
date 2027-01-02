@@ -80,6 +80,25 @@
                   tomorrowNightBright
                 else
                   "${pkgs.base16-schemes}/share/themes/tomorrow.yaml";
+
+              fonts = {
+                monospace = lib.mkDefault {
+                  package = pkgs.nerd-fonts.intone-mono;
+                  name = "IntoneMono Nerd Font Mono";
+                };
+                sansSerif = {
+                  package = pkgs.inter;
+                  name = "Inter Display";
+                };
+                serif = {
+                  package = pkgs.libertinus;
+                  name = "Libertinus Serif";
+                };
+                emoji = {
+                  package = pkgs.noto-fonts-color-emoji;
+                  name = "Noto Color Emoji";
+                };
+              };
             };
           };
         };
