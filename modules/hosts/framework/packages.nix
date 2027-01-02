@@ -14,6 +14,7 @@
       burrow.ssh-agent
       burrow.perplexity
       burrow.claude-code
+      burrow.paseo
     ];
 
     homeManager = { pkgs, ... }: {
