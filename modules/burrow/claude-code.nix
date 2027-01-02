@@ -42,11 +42,12 @@ let
     };
 in
 {
-  burrow.claude-code = {
+  burrow.claude-code = rec {
     includes = [
       yoq.git
       yoq.lib.jail
       (den.batteries.unfree [ "claude-code" ])
+      provides.paseo
     ];
 
     homeManager =
@@ -130,5 +131,56 @@ in
         # see: https://github.com/nix-community/home-manager/issues/9906
         home.packages = [ jailedClaude ];
       };
+
+    # claude as an agent of burrow.paseo, wherever that is included too.
+    provides.paseo = {
+      includes = [ (den.batteries.unfree [ "claude-code" ]) ];
+
+      homeManager =
+        {
+          pkgs,
+          config,
+          lib,
+          options,
+          ...
+        }:
+        let
+          inherit (managed { inherit config lib; }) secretEnv managedMcp;
+
+          managedConfig =
+            pkgs.runCommand "claude-code-paseo"
+              {
+                inherit managedMcp;
+                inherit (config.burrow.paseo) instructions;
+                passAsFile = [
+                  "managedMcp"
+                  "instructions"
+                ];
+              }
+              ''
+                mkdir $out
+                cp $managedMcpPath $out/managed-mcp.json
+                cp $instructionsPath $out/CLAUDE.md
+              '';
+        in
+        {
+          config = lib.optionalAttrs (options ? burrow.paseo) {
+            burrow.paseo = {
+              providers.claude = {
+                enable = true;
+                package = pkgs.claude-code;
+              };
+
+              env = {
+                DISABLE_TELEMETRY = "1";
+                DISABLE_ERROR_REPORTING = "1";
+              };
+              envFiles = secretEnv;
+
+              mounts."/etc/claude-code" = managedConfig;
+            };
+          };
+        };
+    };
   };
 }
