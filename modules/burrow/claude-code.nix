@@ -1,5 +1,46 @@
 # https://github.com/anthropics/claude-code
 { den, yoq, ... }:
+let
+  # What claude is given in every jail that runs it.
+  managed =
+    { config, lib }:
+    let
+      isFileRef = lib.isAttrs;
+
+      mcpServers = lib.optionalAttrs config.programs.mcp.enable (
+        lib.filterAttrs (_: server: lib.hm.mcp.resolveEnabled server != false) config.programs.mcp.servers
+      );
+    in
+    {
+      # File-backed env values (`env.<VAR>.file`), as VAR -> path. They are
+      # read on the host when claude launches and passed in through the
+      # jail's environment, so secret files never have to be visible inside
+      # it and secrets never enter the Nix store.
+      secretEnv = lib.concatMapAttrs (
+        _: server: lib.mapAttrs (_: ref: ref.file) (lib.filterAttrs (_: isFileRef) server.env)
+      ) mcpServers;
+
+      # Bound at /etc/claude-code inside the jail only, where claude treats
+      # it as administrator-deployed. It takes exclusive control: nothing in
+      # ~/.claude.json, a project's .mcp.json or a plugin loads, and
+      # `claude mcp add` is refused, so these are the only servers besides
+      # the claude.ai connectors that managedSettings allows back in.
+      # https://code.claude.com/docs/en/managed-mcp
+      managedMcp = builtins.toJSON {
+        mcpServers = lib.mapAttrs (
+          _: server:
+          lib.hm.mcp.transformMcpServer {
+            inherit server;
+            exclude = [ "enabled" ];
+            extraTransforms = [
+              lib.hm.mcp.addType
+              (server: server // { env = lib.filterAttrs (_: value: !isFileRef value) server.env; })
+            ];
+          }
+        ) mcpServers;
+      };
+    };
+in
 {
   burrow.claude-code = {
     includes = [
@@ -17,41 +58,9 @@
         ...
       }:
       let
-        isFileRef = lib.isAttrs;
+        inherit (managed { inherit config lib; }) secretEnv managedMcp;
         claudeDir = "${config.home.homeDirectory}/.claude";
         certfile = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
-
-        mcpServers = lib.optionalAttrs config.programs.mcp.enable (
-          lib.filterAttrs (_: server: lib.hm.mcp.resolveEnabled server != false) config.programs.mcp.servers
-        );
-
-        # File-backed env values (`env.<VAR>.file`), as VAR -> path. They are
-        # read on the host when claude launches and passed in through the
-        # jail's environment, so secret files never have to be visible inside
-        # it and secrets never enter the Nix store.
-        secretEnv = lib.concatMapAttrs (
-          _: server: lib.mapAttrs (_: ref: ref.file) (lib.filterAttrs (_: isFileRef) server.env)
-        ) mcpServers;
-
-        # Bound at /etc/claude-code inside the jail only, where claude treats
-        # it as administrator-deployed. It takes exclusive control: nothing in
-        # ~/.claude.json, a project's .mcp.json or a plugin loads, and
-        # `claude mcp add` is refused, so these are the only servers besides
-        # the claude.ai connectors that managedSettings allows back in.
-        # https://code.claude.com/docs/en/managed-mcp
-        managedMcp = builtins.toJSON {
-          mcpServers = lib.mapAttrs (
-            _: server:
-            lib.hm.mcp.transformMcpServer {
-              inherit server;
-              exclude = [ "enabled" ];
-              extraTransforms = [
-                lib.hm.mcp.addType
-                (server: server // { env = lib.filterAttrs (_: value: !isFileRef value) server.env; })
-              ];
-            }
-          ) mcpServers;
-        };
 
         managedSettings = builtins.toJSON { allowAllClaudeAiMcps = true; };
 
