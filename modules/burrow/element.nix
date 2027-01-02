@@ -30,7 +30,9 @@
         jailed = jail "element-desktop" (lib.getExe element-desktop) (
           with jail.combinators;
           [
-            gui
+            gui-safe
+            pulse
+            pipewire
             gpu
             camera
             network
