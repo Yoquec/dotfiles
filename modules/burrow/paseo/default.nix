@@ -97,13 +97,34 @@
           | .daemon.auth.password = $hash
         '';
 
-        # A pid file left by a crash keeps the daemon from starting. The
-        # lock is held while another launch is running.
-        dropStalePid = /* bash */ ''
+        # The app's lock on its data, in the persisted home. It is there
+        # while an instance is up, which a second launch hands over to.
+        singletonLock = "${persisted}${lib.removePrefix home userData}/SingletonLock";
+
+        # Seconds a second launch waits for the first one's app to be up.
+        startupTimeout = 30;
+
+        # The lock is held while another launch is running. The first launch
+        # drops what a crash left behind. A second one waits for the first's
+        # app: up sooner, on the throwaway nix store a second session gets,
+        # it would be the one the first hands over to.
+        awaitFirstLaunch = /* bash */ ''
           exec {PASEO_JAIL_LOCK_FD}>"$XDG_RUNTIME_DIR/jail-paseo.lock"
-          if ${lib.getExe' pkgs.util-linux "flock"} --nonblock "$PASEO_JAIL_LOCK_FD"; then
-            rm -f ${lib.escapeShellArg "${persisted}/.paseo/paseo.pid"}
-          fi
+          PASEO_JAIL_DEADLINE=$((SECONDS + ${toString startupTimeout}))
+          while true; do
+            if ${lib.getExe' pkgs.util-linux "flock"} --nonblock "$PASEO_JAIL_LOCK_FD"; then
+              rm -f ${
+                lib.escapeShellArgs [
+                  "${persisted}/.paseo/paseo.pid"
+                  singletonLock
+                ]
+              }
+              break
+            elif [ -L ${lib.escapeShellArg singletonLock} ] || ((SECONDS >= PASEO_JAIL_DEADLINE)); then
+              break
+            fi
+            sleep 0.2
+          done
         '';
 
         # New generated password on every launch: the app gets in with the
@@ -153,7 +174,7 @@
             (rw-bind "${persisted}/.paseo" paseoHome)
             (try-readwrite dotfilesRepo)
 
-            (add-runtime dropStalePid)
+            (add-runtime awaitFirstLaunch)
             (add-runtime bindConfig)
             (ro-bind "${pkgs.emptyDirectory}" reactDevTools)
             # Otherwise named after the git worktree the app starts in.
@@ -181,6 +202,10 @@
             (add-pkg-deps [ pkgs.bashInteractive ])
             agent.commonTools
             agent.neovim
+
+            # One store for all agents, named after the working directory.
+            (add-runtime ''cd "$HOME"'')
+            (nix-store { budgetGB = 100; })
 
             # See burrow.element: lets a second launch join the first.
             (tmpdir "${userData}/tmp")
@@ -258,6 +283,9 @@
               - `.git/hooks` and `.git/config` of the repositories are
                 read-only, so git commands that write them fail (setting an
                 upstream, adding a remote).
+              - `nix` works, on a store of the jail's own that every agent in
+                it shares, rather than the host's daemon and store. Nothing
+                built here reaches the host.
             '';
             description = "What an agent should know about the jail, for its instructions file.";
           };

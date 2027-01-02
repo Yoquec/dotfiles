@@ -18,10 +18,11 @@
 
 ## Agent environment
 
-- `nix` is available in the claude jail, backed by a private store per
-  working directory (the `nix-store` jail combinator) rather than the host's
-  daemon and store. Evaluate, build and `nix fmt` what you change; if
-  something was not verified, say so explicitly rather than implying it was.
+- `nix` is available in the claude and paseo jails, backed by a private
+  store (the `nix-store` jail combinator: one per working directory for
+  claude, one for all of paseo) rather than the host's daemon and store.
+  Evaluate, build and `nix fmt` what you change; if something was not
+  verified, say so explicitly rather than implying it was.
 - Nothing built there reaches the host: switching to a new configuration
   stays with the user.
 
