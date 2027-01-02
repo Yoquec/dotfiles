@@ -110,14 +110,8 @@ in
             })
 
             agent.bash
+            agent.commonTools
             agent.neovim
-
-            (add-pkg-deps [
-              pkgs.python3Minimal
-              pkgs.gawk
-              pkgs.diffutils
-              pkgs.jq
-            ])
 
             # resolve ca certificates (fixes UNABLE_TO_GET_ISSUER_CERT_LOCALLY)
             # see: https://github.com/anthropics/claude-code/issues/2816

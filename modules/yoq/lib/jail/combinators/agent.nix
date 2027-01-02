@@ -20,16 +20,24 @@
             in
             [
               (builtin.set-env "SHELL" (lib.getExe' shell "bash"))
-              (builtin.add-pkg-deps [
-                shell
-                pkgs.coreutils
-                pkgs.gnugrep
-                pkgs.gnused
-                pkgs.findutils
-                pkgs.curl
-                pkgs.wget
-                pkgs.which
-              ])
+              (builtin.add-pkg-deps [ shell ])
+            ]
+          );
+
+          commonTools = builtin.add-pkg-deps (
+            with pkgs;
+            [
+              coreutils
+              gnugrep
+              gnused
+              findutils
+              gawk
+              diffutils
+              curl
+              wget
+              which
+              jq
+              python3Minimal
             ]
           );
         };
