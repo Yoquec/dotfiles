@@ -16,6 +16,7 @@
       {
         jail,
         pkgs,
+        config,
         lib,
         ...
       }:
@@ -48,17 +49,11 @@
               ];
             })
 
-            # Electron's single-instance lock hands off to the running
-            # instance over a socket under $TMPDIR, which bwrap otherwise
-            # resets to an empty tmpfs on every invocation, breaking that
-            # handoff (e.g. a second launch from an SSO login redirect opens
-            # a new window instead). Point TMPDIR at the already-persisted
-            # $HOME so it's shared across invocations.
-            (wrap-entry (entry: ''
-              export TMPDIR="$HOME/.cache/tmp"
-              mkdir -p "$TMPDIR"
-              ${entry} "$@"
-            ''))
+            # Electron's single-instance lock hands a second launch (e.g. the
+            # redirect back from an SSO login) over to the running instance
+            # through a socket under $TMPDIR. In the persisted home, so that
+            # every launch finds it.
+            (tmpdir "${config.home.homeDirectory}/.cache/tmp")
           ]
         );
 
