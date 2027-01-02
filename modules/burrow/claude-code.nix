@@ -3,6 +3,7 @@
 {
   burrow.claude-code = {
     includes = [
+      yoq.git
       yoq.lib.jail
       (den.batteries.unfree [ "claude-code" ])
     ];
